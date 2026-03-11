@@ -1,0 +1,40 @@
+name: Build App
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "get_ck.py"
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: macos-latest
+            name: mac
+            ext: ""
+          - os: windows-latest
+            name: win
+            ext: ".exe"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install requests Pillow pyinstaller
+
+      - name: Build
+        run: pyinstaller --onefile --windowed --name "CK_Tool" get_ck.py
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CK_Tool-${{ matrix.name }}
+          path: dist/
